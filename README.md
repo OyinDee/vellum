@@ -66,6 +66,38 @@ Buyer pays -> funds held -> creator delivers -> buyer confirms -> creator paid
 | `/analytics` | Seller analytics |
 | `/signin`, `/signup` | Authentication |
 
+### Gallery
+
+Captured from the running app at 1440x900 against the seeded demo data. Regenerate with `npm run screenshots` (the app must be running).
+
+**Home** - hero, featured shelf and creator rail.
+
+![Vellum home page](docs/screenshots/01-home.png)
+
+**Market** - the full catalogue with search, category filter and sort.
+
+![Vellum market page](docs/screenshots/02-market.png)
+
+**Listing** - a work's detail page: gallery, license terms, seller card, reviews.
+
+![Vellum listing detail page](docs/screenshots/03-listing.png)
+
+**Dashboard** - wallet balance, escrow in flight and recent sales in one view.
+
+![Vellum dashboard](docs/screenshots/04-dashboard.png)
+
+**Order and escrow** - the order state machine with its append-only event trail.
+
+![Vellum order detail with escrow timeline](docs/screenshots/05-order-escrow.png)
+
+**Analytics** - lifetime revenue, six month trend, category mix and escrow pipeline.
+
+![Vellum seller analytics](docs/screenshots/06-analytics.png)
+
+**How escrow works** - the money flow explained in plain language.
+
+![Vellum escrow explainer](docs/screenshots/07-escrow.png)
+
 ## Stack
 
 | Layer | Choice | Why |

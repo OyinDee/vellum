@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "vellum",
   "private": true,
   "version": "1.0.0",
@@ -16,9 +16,11 @@
     "build": "npm run build --workspace apps/api && npm run build --workspace apps/web",
     "db:setup": "npm run db:push --workspace apps/api && npm run db:seed --workspace apps/api",
     "setup": "npm install && npm run db:setup",
-    "smoke": "node tools/smoke.mjs"
+    "smoke": "node tools/smoke.mjs",
+    "screenshots": "node tools/screenshots.mjs"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "puppeteer-core": "^26.0.0"
   }
 }
