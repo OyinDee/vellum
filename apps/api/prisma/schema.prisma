@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  handle       String    @unique
+  email        String    @unique
+  passwordHash String
+  avatarColor  String    @default("#5B5BD6")
+  bio          String?
+  role         String    @default("BOTH")
+  balanceCents Int       @default(0)
+  createdAt    DateTime  @default(now())
+
+  listings      Listing[]
+  purchases     Order[]        @relation("BuyerOrders")
+  sales         Order[]        @relation("SellerOrders")
+  reviews       Review[]
+  notifications Notification[]
+  walletEntries WalletEntry[]
+}
+
+model WalletEntry {
+  id          String   @id @default(cuid())
+  kind        String // TOPUP | ESCROW_HOLD | ESCROW_RELEASE | REFUND | FEE
+  amountCents Int // signed: negative leaves the wallet, positive arrives
+  memo        String
+  orderId     String?
+  createdAt   DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([orderId])
+}
+
+model Listing {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  summary     String
+  description String
+  kind        String
+  priceCents  Int
+  coverUrl    String
+  tags        String   @default("[]")
+  license     String   @default("COMMERCIAL")
+  fileLabel   String
+  featured    Boolean  @default(false)
+  salesCount  Int      @default(0)
+  ratingAvg   Float    @default(0)
+  ratingCount Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  sellerId String
+  seller   User     @relation(fields: [sellerId], references: [id])
+  orders   Order[]
+  reviews  Review[]
+
+  @@index([sellerId])
+  @@index([kind])
+}
+
+model Order {
+  id                String    @id @default(cuid())
+  code              String    @unique
+  status            String    @default("PENDING_PAYMENT")
+  amountCents       Int
+  feeCents          Int
+  sellerPayoutCents Int
+  license           String
+  releaseDueAt      DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id])
+  buyerId   String
+  buyer     User    @relation("BuyerOrders", fields: [buyerId], references: [id])
+  sellerId  String
+  seller    User    @relation("SellerOrders", fields: [sellerId], references: [id])
+
+  events EscrowEvent[]
+  review Review?
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([status])
+}
+
+model EscrowEvent {
+  id        String   @id @default(cuid())
+  kind      String
+  note      String?
+  actorName String?
+  createdAt DateTime @default(now())
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  body      String
+  createdAt DateTime @default(now())
+
+  orderId   String @unique
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  listingId String
+  listing   Listing @relation(fields: [listingId], references: [id])
+  authorId  String
+  author    User    @relation(fields: [authorId], references: [id])
+
+  @@index([listingId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  kind      String   @default("SYSTEM")
+  title     String
+  body      String
+  orderId   String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}

@@ -1,0 +1,24 @@
+﻿{
+  "name": "vellum",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vellum - an escrow-backed marketplace for digital craft",
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web,realtime -c cyan,magenta,green \"npm:dev:api\" \"npm:dev:web\" \"npm:dev:realtime\"",
+    "dev:api": "npm run start:dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "dev:realtime": "npm run dev --workspace services/realtime",
+    "build": "npm run build --workspace apps/api && npm run build --workspace apps/web",
+    "db:setup": "npm run db:push --workspace apps/api && npm run db:seed --workspace apps/api",
+    "setup": "npm install && npm run db:setup",
+    "smoke": "node tools/smoke.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  }
+}
